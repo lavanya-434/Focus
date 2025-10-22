@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Registration - Cards</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #74ebd5, #ACB6E5);
+            padding: 20px;
+            text-align: center;
+        }
+        #product-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+            width: 280px;
+            text-align: center;
+        }
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 5px auto;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            display: block;
+        }
+        .card button {
+            margin-top: 5px;
+            padding: 7px 10px;
+            border-radius: 5px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            width: 90%;
+        }
+        .submit-btn {
+            background: #28a745;
+        }
+        .submit-btn:hover {
+            background: #218838;
+        }
+        .edit-btn {
+            background: #007bff;
+        }
+        .edit-btn:hover {
+            background: #0056b3;
+        }
+        .remove-btn {
+            background: #dc3545;
+        }
+        .remove-btn:hover {
+            background: #c82333;
+        }
+        .add-card-btn {
+            background: #ffc107;
+            color: black;
+            padding: 10px;
+            width: 200px;
+            margin-top: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+        }
+        .add-card-btn:hover {
+            background: #e0a800;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Product Registration (Card Format)</h2>
+    <button class="add-card-btn" onclick="addCard()">Add New Product</button>
+
+    <div id="product-container"></div>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+
+        function addCard() {
+            let container = document.getElementById("product-container");
+            let newCard = document.createElement("div");
+            newCard.classList.add("card");
+            newCard.innerHTML = `
+                <input type="text" class="productId" placeholder="Product ID">
+                <input type="text" class="productCode" placeholder="Product Code">
+                <input type="text" class="productName" placeholder="Product Name">
+                <input type="text" class="productType" placeholder="Product Type">
+                <input type="text" class="productQuality" placeholder="Quality">
+                <input type="number" class="productPrice" placeholder="Price">
+                <button class="submit-btn" onclick="submitProduct(this)">Submit</button>
+            `;
+            container.appendChild(newCard);
+        }
+
+        function submitProduct(button) {
+            let card = button.parentElement;
+            let id = card.querySelector(".productId").value;
+            let code = card.querySelector(".productCode").value;
+            let name = card.querySelector(".productName").value;
+            let type = card.querySelector(".productType").value;
+            let quality = card.querySelector(".productQuality").value;
+            let price = card.querySelector(".productPrice").value;
+
+            if (id && code && name && type && quality && price) {
+                let product = { id, code, name, type, quality, price };
+                products.push(product);
+                localStorage.setItem("products", JSON.stringify(products));
+                displayProducts();
+                card.remove();  // Remove form after submission
+            }
+        }
+
+        function displayProducts() {
+            let container = document.getElementById("product-container");
+            container.innerHTML = "";
+
+            products.forEach((product, index) => {
+                let productCard = document.createElement("div");
+                productCard.classList.add("card");
+                productCard.innerHTML = `
+                    <p><strong>ID:</strong> ${product.id}</p>
+                    <p><strong>Code:</strong> ${product.code}</p>
+                    <p><strong>Name:</strong> ${product.name}</p>
+                    <p><strong>Type:</strong> ${product.type}</p>
+                    <p><strong>Quality:</strong> ${product.quality}</p>
+                    <p><strong>Price:</strong> ₹${product.price}</p>
+                    <button class="edit-btn" onclick="editProduct(${index})">Edit</button>
+                    <button class="remove-btn" onclick="removeProduct(${index})">Remove</button>
+                `;
+                container.appendChild(productCard);
+            });
+        }
+
+        function editProduct(index) {
+            let newId = prompt("Enter new Product ID:", products[index].id);
+            let newCode = prompt("Enter new Product Code:", products[index].code);
+            let newName = prompt("Enter new Product Name:", products[index].name);
+            let newType = prompt("Enter new Product Type:", products[index].type);
+            let newQuality = prompt("Enter new Product Quality:", products[index].quality);
+            let newPrice = prompt("Enter new Product Price:", products[index].price);
+
+            if (newId && newCode && newName && newType && newQuality && newPrice) {
+                products[index] = { id: newId, code: newCode, name: newName, type: newType, quality: newQuality, price: newPrice };
+                localStorage.setItem("products", JSON.stringify(products));
+                displayProducts();
+            }
+        }
+
+        function removeProduct(index) {
+            products.splice(index, 1);
+            localStorage.setItem("products", JSON.stringify(products));
+            displayProducts();
+        }
+
+        window.onload = displayProducts;
+    </script>
+
+</body>
+</html>
